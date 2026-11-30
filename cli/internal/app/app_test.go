@@ -73,6 +73,25 @@ func TestEveryCommandAcceptsJSON(t *testing.T) {
 	}
 }
 
+func TestSubcommandHelp(t *testing.T) {
+	for _, tc := range []struct {
+		args       []string
+		want, deny string
+	}{
+		{[]string{"decide", "--help"}, "  decide <slug> --context", "  amend"},
+		{[]string{"req", "add", "-h"}, "  req add <feature>/<slug>", "  req show"},
+		{[]string{"req", "--help"}, "  req show", "  decide"},
+		{[]string{"nosuch", "--help"}, "global", ""},
+	} {
+		var out bytes.Buffer
+		instance := App{Out: &out, Err: &bytes.Buffer{}, Now: time.Now, Version: "test"}
+		code, err := instance.Run(append([]string{"--root", t.TempDir()}, tc.args...))
+		if code != 0 || err != nil || !strings.Contains(out.String(), tc.want) || (tc.deny != "" && strings.Contains(out.String(), tc.deny)) {
+			t.Fatalf("%v: code=%d err=%v output=%q", tc.args, code, err, out.String())
+		}
+	}
+}
+
 func TestWritersPreserveUntouchedLines(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "blueprint", "spec", "feature.md")

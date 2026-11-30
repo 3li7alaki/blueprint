@@ -98,8 +98,10 @@ func (a App) Run(args []string) (int, error) {
 	if base.Command(args) == "version" {
 		return 0, a.output(opts.json, map[string]string{"version": a.Version}, a.Version)
 	}
+	// base answers help at any depth before "--", so `blueprint decide --help` never reaches
+	// parseFlags, which rejects it as an unknown flag.
 	if base.Command(args) == "help" {
-		fmt.Fprint(a.Out, usage)
+		fmt.Fprint(a.Out, commandUsage(args))
 		return 0, nil
 	}
 	root, err := repo.Root(opts.root)
@@ -146,6 +148,27 @@ func (a App) Run(args []string) (int, error) {
 		return 1, err
 	}
 	return 0, nil
+}
+
+// commandUsage returns the usage lines for "<cmd> <sub>", else "<cmd>", else the whole usage.
+func commandUsage(args []string) string {
+	var prefixes []string
+	if len(args) > 1 && !strings.HasPrefix(args[1], "-") {
+		prefixes = append(prefixes, args[0]+" "+args[1])
+	}
+	for _, prefix := range append(prefixes, args[0]) {
+		var lines []string
+		for _, line := range strings.Split(usage, "\n") {
+			entry := strings.TrimPrefix(line, "  ")
+			if entry != line && (entry == prefix || strings.HasPrefix(entry, prefix+" ")) {
+				lines = append(lines, line)
+			}
+		}
+		if len(lines) > 0 {
+			return "usage: blueprint\n" + strings.Join(lines, "\n") + "\n"
+		}
+	}
+	return usage
 }
 
 func common(args []string) (options, []string, error) {
