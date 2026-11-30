@@ -38,7 +38,7 @@ Words, never numbers. A number carries no meaning and renumbers on insert.
 - feature slug = spec filename stem: `auth-magic-link`
 - requirement slug = `### ` heading inside that file: `link-expires-in-15-min`
 - qualified: `auth-magic-link/link-expires-in-15-min`
-- decision: `blueprint/decisions/postgres-over-dynamo.md`
+- decision: `blueprint/decisions/<decision-slug>.md`, e.g. `postgres-over-dynamo`
 
 A slug is immutable once implemented. Renaming is superseding: new slug, old one marked
 `superseded-by: <slug>`. A rename is a semantic change and must break traces loudly.
